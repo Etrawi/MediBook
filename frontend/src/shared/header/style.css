@@ -1,0 +1,19 @@
+.doctor-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.doctor-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.hero-section {
+  background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+  color: #fff;
+  border-radius: 1rem;
+}
+
+.rtl-bootstrap .navbar .me-auto {
+  margin-right: 0 !important;
+  margin-left: auto !important;
+}

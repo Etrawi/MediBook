@@ -1,0 +1,22 @@
+# System Analysis & Design - MediBook
+
+## 1. System Architecture
+MediBook follows a standard Client-Server architecture:
+*   **Client (Frontend):** A Single Page Application (SPA) built with React.js. It communicates with the backend via RESTful APIs.
+*   **Server (Backend):** Handles business logic, user authentication, and data processing.
+*   **Database:** Stores user data, doctor schedules, and appointment records.
+
+## 2. Data Flow (Booking Process)
+1.  Patient searches for a doctor (Frontend sends GET request).
+2.  Backend queries the database and returns matching doctors.
+3.  Patient selects a time slot and confirms booking (Frontend sends POST request).
+4.  Backend validates availability, creates the appointment record, and updates the database.
+5.  Frontend displays a confirmation message.
+
+## 3. UI/UX Design System
+*   **Framework:** Bootstrap 5.
+*   **Typography:** 'Inter' font for clear readability.
+*   **Color Palette:**
+    *   Primary: Medical Blue (`#116FDE`)
+    *   Background: Light Gray (`#EBF0F8`) for a clean, clinical look.
+*   **Component Strategy:** Reusable React components for Navbars, Footers, Doctor Cards, and Forms to maintain consistency.

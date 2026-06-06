@@ -1,0 +1,9 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.buttonWithLabel :global(.svg-inline--fa) {
+  margin-right: 0.25rem;
+}

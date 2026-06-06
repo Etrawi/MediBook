@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/assets/images/logos/medibook-logo-transparent.png" type="image/png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/patient.css" />
+    <link rel="stylesheet" href="/assets/css/responsive.css" />
+    <title>MediBook | Home</title>
+</head>
+
+<body>
+    <div id="navbar-placeholder"></div>
+
+    <header class="hero">
+        <div class="container">
+            <div class="row justify-content-end">
+                <div class="col-lg-6 hero-content">
+                    <h1 class="hero-title main-text">Book Your Doctor in 3 Easy Steps</h1>
+                    <p class="hero-description mt-4">Find and book the best doctors near you effortlessly.</p>
+                    <div class="search-box mt-5 d-flex justify-content-center gap-3">
+                        <div class="search-box-field flex-grow-1">
+                            <select class="search-box-select">
+                                <option value="">Select Specialty</option>
+                                <option value="general">General Practitioner - طبيب عام</option>
+                                <option value="cardiology">Cardiology - قلب</option>
+                                <option value="dermatology">Dermatology - جلدية</option>
+                                <option value="pediatrics">Pediatrics - أطفال</option>
+                                <option value="orthopedics">Orthopedics - عظام</option>
+                                <option value="neurology">Neurology - مخ وأعصاب</option>
+                                <option value="psychiatry">Psychiatry - نفسي</option>
+                                <option value="ent">ENT - أنف وأذن وحنجرة</option>
+                                <option value="ophthalmology">Ophthalmology - عيون</option>
+                                <option value="dentistry">Dentistry - أسنان</option>
+                                <option value="urology">Urology - مسالك بولية</option>
+                                <option value="gynecology">Gynecology - نساء وتوليد</option>
+                                <option value="andrology">Andrology - ذكورة</option>
+                                <option value="gastroenterology">Gastroenterology - جهاز هضمي</option>
+                                <option value="pulmonology">Pulmonology - صدر</option>
+                                <option value="endocrinology">Endocrinology - غدد صماء</option>
+                                <option value="nephrology">Nephrology - كلى</option>
+                                <option value="rheumatology">Rheumatology - روماتيزم</option>
+                                <option value="oncology">Oncology - أورام</option>
+                                <option value="hematology">Hematology - أمراض دم</option>
+                                <option value="infectious">Infectious Diseases - أمراض معدية</option>
+                                <option value="general-surgery">General Surgery - جراحة عامة</option>
+                                <option value="vascular-surgery">Vascular Surgery - جراحة أوعية دموية</option>
+                                <option value="neurosurgery">Neurosurgery - جراحة مخ وأعصاب</option>
+                                <option value="cardiothoracic">Cardiothoracic Surgery - جراحة قلب وصدر</option>
+                                <option value="nutrition">Clinical Nutrition - تغذية علاجية</option>
+                                <option value="physiotherapy">Physiotherapy - علاج طبيعي</option>
+                            </select>
+                        </div>
+                        <div class="search-box-field flex-grow-1">
+                            <select class="search-box-select">
+                                <option value="">Select Location</option>
+                                <option value="Cairo">Cairo</option>
+                                <option value="Alexandria">Alexandria</option>
+                                <option value="Giza">Giza</option>
+                                <option value="Qalyubia">Qalyubia</option>
+                                <option value="Dakahlia">Dakahlia</option>
+                                <option value="Beheira">Beheira</option>
+                                <option value="Faiyum">Faiyum</option>
+                                <option value="Gharbia">Gharbia</option>
+                                <option value="Ismailia">Ismailia</option>
+                                <option value="Monufia">Monufia</option>
+                                <option value="Minya">Minya</option>
+                                <option value="Port-Said">Port Said</option>
+                                <option value="Sohag">Sohag</option>
+                                <option value="Suez">Suez</option>
+                                <option value="Luxor">Luxor</option>
+                                <option value="Aswan">Aswan</option>
+                            </select>
+                        </div>
+                        <a href="/assets/patient/patient-search.html" class="patient-btn patient-btn--danger">Search</a>
+                    </div>
+                    <div class="hero-consultation mt-5 p-4 d-flex flex-column align-items-center">
+                        <h3 class="consultation-title main-text mb-4">Online & Offline Consultation</h3>
+                        <div class="consultation-wrapper">
+                            <div class="consult-card">
+                                <div class="consult-card-icon">
+                                    <img class="icon-svg" src="/assets/images/patient/video-call.svg" alt="">
+                                </div>
+                                <div class="consult-card-info">
+                                    <h4 class="consult-card-name main-text">Online</h4>
+                                    <p class="consult-card-desc">Consult with a doctor via video call</p>
+                                </div>
+                            </div>
+                            <div class="consult-card">
+                                <div class="consult-card-icon">
+                                    <img class="icon-svg" src="/assets/images/patient/hospital.svg" alt="">
+                                </div>
+                                <div class="consult-card-info">
+                                    <h4 class="consult-card-name main-text">At the Clinic</h4>
+                                    <p class="consult-card-desc">Visit the doctor in their clinic</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="steps py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="steps-title main-text text-center mb-3">How It Works?</h2>
+                    <div class="steps-wrapper">
+                        <div class="step-card">
+                            <img class="icon-svg" src="/assets/images/patient/search1.svg" alt="">
+                            <h4 class="step-card-title main-text">Search</h4>
+                            <p class="step-card-desc">Search by specialty and location</p>
+                        </div>
+                        <div class="step-card">
+                            <img class="icon-svg" src="/assets/images/patient/doctor.svg" alt="">
+                            <h4 class="step-card-title main-text">Choose</h4>
+                            <p class="step-card-desc">Select a doctor and view their schedule</p>
+                        </div>
+                        <div class="step-card">
+                            <img class="icon-svg" src="/assets/images/patient/credit-card.svg" alt="">
+                            <h4 class="step-card-title main-text">Pay</h4>
+                            <p class="step-card-desc">Pay online to confirm the appointment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="specialties" class="specialties">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="specialties-title main-text text-center mb-4">Our Specialties</h2>
+                    <div class="specialties-wrapper">
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/dermatology.svg" alt="">
+                            <p class="specialty-card-name">Dermatology</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/dentistry.svg" alt="">
+                            <p class="specialty-card-name">Dentistry</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/cardiology (1).svg" alt="">
+                            <p class="specialty-card-name">Cardiology</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/gynecology (1).svg" alt="">
+                            <p class="specialty-card-name">Gynecology</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/pharynx (1).svg" alt="">
+                            <p class="specialty-card-name">ENT</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/operating-room.svg" alt="">
+                            <p class="specialty-card-name">General Surgery</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/mental-health (2).svg" alt="">
+                            <p class="specialty-card-name">Psychiatry</p>
+                        </div>
+                        <div class="specialty-card">
+                            <img class="icon-svg" src="/assets/images/patient/pediatrics (1).svg" alt="">
+                            <p class="specialty-card-name">Pediatrics</p>
+                        </div>
+                    </div>
+                    <button class="patient-btn patient-btn--light mt-3 d-block mx-auto mb-5">View All Specialties</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="book-cta">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="book-cta-wrapper d-flex justify-content-between align-items-center">
+                        <div class="book-cta-content">
+                            <h2 class="book-cta-title mb-3">Book Your Appointment Now</h2>
+                            <p class="book-cta-description">
+                                Book your appointment now with ease with the best specialized doctors in your area.
+                            </p>
+                            <div class="book-cta-features d-flex gap-4 mt-4">
+                                <div class="book-cta-feature">
+                                    <i class="fas fa-calendar-check book-cta-feature-icon"></i>
+                                    <span class="book-cta-feature-text">Verified Doctors</span>
+                                </div>
+                                <div class="book-cta-feature">
+                                    <i class="fas fa-shield-alt book-cta-feature-icon"></i>
+                                    <span class="book-cta-feature-text">Secure Payments</span>
+                                </div>
+                                <div class="book-cta-feature">
+                                    <i class="fas fa-users book-cta-feature-icon"></i>
+                                    <span class="book-cta-feature-text">Thousands of bookings</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="book-cta-action text-center">
+                            <a href="/assets/patient/patient-search.html" class="book-cta-button patient-btn--danger">Book Now</a>
+                            <div class="book-cta-dropdown-wrapper mt-4">
+                                <select class="book-cta-select form-select">
+                                    <option>Book without creating an account</option>
+                                    <option>Register and book</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="about-container py-3">
+                        <h2 class="about-section-title main-text mb-4">About MediBook</h2>
+                        <p class="about-section-text">
+                            We are a specialized medical appointment booking platform that makes it easy for you to find
+                            professional doctors and book your appointments online with confidence and ease.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/load-partials.js"></script>
+</body>
+
+</html>

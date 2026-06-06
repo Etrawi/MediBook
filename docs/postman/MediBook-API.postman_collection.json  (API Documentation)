@@ -1,0 +1,811 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "MediBook Medical API",
+    "description": "Postman collection for the MediBook Medical Booking Platform backend (Vezeeta-like).\n\n## Setup\n1. Import this collection.\n2. `baseUrl` defaults to `http://localhost:3500`.\n3. Sample ObjectIds are pre-filled in collection variables.\n4. Run **Auth → Login** — test script saves a real `authToken`.\n\n## Sample credentials\n| Role | Email | Password |\n|------|-------|----------|\n| Admin | admin@medibook.com | Admin12345 |\n| Doctor | anwr.mohamed@medibook.com | Doctor12345 |\n| Patient | alice.patient@medibook.com | Patient12345 |",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-auth-token",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{authToken}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3500"
+    },
+    {
+      "key": "authToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example"
+    },
+    {
+      "key": "userId",
+      "value": "674a1b2c3d4e5f6789010003"
+    },
+    {
+      "key": "adminUserId",
+      "value": "674a1b2c3d4e5f6789010001"
+    },
+    {
+      "key": "DoctorUserId",
+      "value": "674a1b2c3d4e5f6789010002"
+    },
+    {
+      "key": "PatientUserId",
+      "value": "674a1b2c3d4e5f6789010003"
+    },
+    {
+      "key": "specialtyId",
+      "value": "674a1b2c3d4e5f6789010101"
+    },
+    {
+      "key": "doctorId",
+      "value": "674a1b2c3d4e5f6789010201"
+    },
+    {
+      "key": "stripeSignature",
+      "value": "t=1717340000,v1=example_signature_from_stripe_cli"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const json = pm.response.json();",
+                  "    if (json.token) pm.collectionVariables.set('authToken', json.token);",
+                  "    if (json.user && json.user._id) pm.collectionVariables.set('userId', json.user._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Authenticate with email and password.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@medibook.com\",\n  \"password\": \"Admin12345\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "description": "Clears auth token header."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Register (Patient)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/register",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Patient\",\n  \"email\": \"alice.patient@medibook.com\",\n  \"password\": \"Patient12345\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/me",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Update Me",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/me",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Patient Updated\",\n  \"email\": \"alice.updated@medibook.com\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Create User (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j._id) pm.collectionVariables.set('userId', j._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Anwr Mohamed\",\n  \"email\": \"anwr.mohamed@medibook.com\",\n  \"password\": \"Doctor12345\",\n  \"role\": \"Doctor\",\n  \"isActive\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User by ID",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Anwr Mohamed\",\n  \"email\": \"anwr.mohamed@medibook.com\",\n  \"role\": \"Doctor\",\n  \"isActive\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set User Active",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{userId}}/active",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{userId}}",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Specialties & Departments",
+      "item": [
+        {
+          "name": "Get All Specialties",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/specialties",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Specialty by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/specialties/{{specialtyId}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Specialty",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j._id) pm.collectionVariables.set('specialtyId', j._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/specialties",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dentistry\",\n  \"description\": \"Diagnosis, prevention, and treatment of diseases and conditions of the oral cavity.\",\n  \"icon\": \"fa-tooth\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Specialty",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/specialties/{{specialtyId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cardiology\",\n  \"description\": \"Medical specialty dealing with disorders of the heart.\",\n  \"icon\": \"fa-heartbeat\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Specialty",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/specialties/{{specialtyId}}",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctors Profiles",
+      "item": [
+        {
+          "name": "Get All Doctors (Published/Available)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors?isAvailable=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "isAvailable",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Doctors (Admin - All)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors?all=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "all",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Profile (Doctor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/mine",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Get Doctor by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Doctor Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const j = pm.response.json();",
+                  "  if (j._id) pm.collectionVariables.set('doctorId', j._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors",
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Dr. Anwr Mohamed",
+                  "type": "text"
+                },
+                {
+                  "key": "bio",
+                  "value": "Expert Consultant in Orthopedics. Specialized in sports injuries, joint replacement, and trauma surgery.",
+                  "type": "text"
+                },
+                {
+                  "key": "specialty",
+                  "value": "Orthopedics",
+                  "type": "text"
+                },
+                {
+                  "key": "fee",
+                  "value": "450",
+                  "type": "text"
+                },
+                {
+                  "key": "discount",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Samanoud, Gharbia",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "[\"Bone Surgery\", \"Joint Pain\", \"Sports Injuries\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "isAvailable",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "doctorCover",
+                  "type": "file",
+                  "src": [],
+                  "description": "Optional: profile_pic.jpg"
+                },
+                {
+                  "key": "doctorSliderImages",
+                  "type": "file",
+                  "src": [],
+                  "description": "Optional clinic images"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Doctor Profile",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}",
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Dr. Nourhan Abdelrahman",
+                  "type": "text"
+                },
+                {
+                  "key": "bio",
+                  "value": "Consultant Pediatrician with over 10 years of experience in children's healthcare and newborn care.",
+                  "type": "text"
+                },
+                {
+                  "key": "specialty",
+                  "value": "Pediatrics",
+                  "type": "text"
+                },
+                {
+                  "key": "fee",
+                  "value": "300",
+                  "type": "text"
+                },
+                {
+                  "key": "discount",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Medical Center, Cairo",
+                  "type": "text"
+                },
+                {
+                  "key": "tags",
+                  "value": "[\"Newborn Care\", \"Vaccinations\", \"Child Nutrition\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "isAvailable",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set Doctor Availability",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}/availability",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": true\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Doctor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/doctors/{{doctorId}}",
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Appointments & Payments",
+      "item": [
+        {
+          "name": "Book Appointment (Checkout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/appointments/book",
+            "description": "Creates a booking session or Stripe checkout for the patient to book the doctor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-06-15T10:00:00.000Z\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My Appointments (Patient)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/appointments/my-appointments",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "My Payment History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/payments/history",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Check Appointment Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/appointments/check/{{doctorId}}",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/payments/admin",
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Stripe Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "stripe-signature",
+                "value": "{{stripeSignature}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/payments/webhook",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_1PexampleWebhook\",\n  \"object\": \"event\",\n  \"type\": \"checkout.session.completed\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"cs_test_a1b2c3d4e5f6\",\n      \"object\": \"checkout.session\",\n      \"amount_total\": 45000,\n      \"currency\": \"egp\",\n      \"metadata\": {\n        \"doctorId\": \"674a1b2c3d4e5f6789010201\",\n        \"patientId\": \"674a1b2c3d4e5f6789010003\"\n      },\n      \"payment_intent\": \"pi_3PexamplePaymentIntent\"\n    }\n  }\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/settings",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Settings",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/settings",
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "siteName",
+                  "value": "MediBook Medical Platform",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Book the best doctors, clinics, and hospitals in Egypt.",
+                  "type": "text"
+                },
+                {
+                  "key": "keywords",
+                  "value": "[\"doctors\", \"medical\", \"booking\", \"vezeeta\", \"clinic\", \"health\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "defaultLocale",
+                  "value": "ar",
+                  "type": "text"
+                },
+                {
+                  "key": "headerScripts",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "footerScripts",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "socialLinks",
+                  "value": "{\"facebook\":\"https://facebook.com/MediBook\",\"twitter\":\"https://twitter.com/MediBook\",\"instagram\":\"https://instagram.com/MediBook\",\"linkedin\":\"https://linkedin.com/company/MediBook\"}",
+                  "type": "text"
+                },
+                {
+                  "key": "logo",
+                  "type": "file",
+                  "src": [],
+                  "description": "logo.png"
+                },
+                {
+                  "key": "favicon",
+                  "type": "file",
+                  "src": [],
+                  "description": "favicon.ico"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Stats",
+      "item": [
+        {
+          "name": "Admin Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/admin",
+            "description": "Get total platform statistics (users, doctors, appointments, revenue)."
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/doctor",
+            "description": "Get specific doctor statistics (number of patients, upcoming appointments, total earnings)."
+          },
+          "response": []
+        },
+        {
+          "name": "Patient Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/stats/patient",
+            "description": "Get specific patient statistics (past visits, upcoming appointments, total spent)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
