@@ -8,9 +8,18 @@ import { ALL_SPECIALTIES } from "../../utils/specialties";
 import type { RootState } from "../../store/store";
 import type { Doctor } from "../../types/doctor";
 
-const GOVERNORATES = ["القاهرة", "الجيزة", "الاسكندرية", "الساحل الشمالي", "القليوبية", "الغربية", "المنوفية", "الفيوم", "الدقهلية", "الشرقية", "البحيرة", "دمياط", "مطروح", "أسيوط", "الإسماعيلية", "الغردقة", "شرم الشيخ", "بورسعيد", "السويس", "سوهاج", "المنيا", "كفر الشيخ", "الاقصر", "قنا", "أسوان", "بني سويف"];
-const INSURANCES = ["نقابة المهندسين", "ميتلايف أليكو", "أكسا", "بوبا", "نقابة أطباء القاهرة", "ميد رايت", "ايجيكير", "الاهلي للخدمات الطبية", "رعاية طبية"];
-const HOSPITALS = ["مستشفى طبيبي التخصصي", "مستشفى دار الفؤاد", "مستشفى نيورو اسبيتاليا", "مستشفى العجوز التخصصى", "مستشفى كليوباترا", "مستشفى السلام الدولي", "مستشفى وادى النيل", "مستشفى جامعة سعاد كفافي"];
+const GOVERNORATES = [
+  "القاهرة", "الجيزة", "الاسكندرية", "الساحل الشمالي", "القليوبية", "الغربية", "المنوفية", 
+  "الفيوم", "الدقهلية", "الشرقية", "البحيرة", "دمياط", "مطروح", "أسيوط", "الإسماعيلية", 
+  "الغردقة", "شرم الشيخ", "بورسعيد", "السويس", "سوهاج", "المنيا", "كفر الشيخ", "الاقصر", 
+  "قنا", "أسوان", "بني سويف"
+];
+
+const INSURANCES = [
+  "ايجيميد", "برايم هيلث", "ايجيكير", "ميد رايت", "ميد كوم", "المشرق", "وادى النيل", 
+  "عناية مصر", "أكسا", "ميد نت", "ميدشور", "ميدي جولد", "تراي ستار", "بوبا", 
+  "نقابة المهندسين", "نقابة أطباء القاهرة", "منصور جروب", "إيثيدكو", "وادي دجلة"
+];
 
 export default function DoctorsPage() {
   const dispatch = useAppDispatch();
@@ -60,7 +69,7 @@ export default function DoctorsPage() {
 
   return (
     <>
-      <div className="bg-primary text-white py-4 mb-4 text-center">
+      <div className="text-white py-4 mb-4 text-center" style={{ backgroundColor: "var(--color-primary)" }}>
         <h2 className="fw-bold">احجز دكتور، مستشفى أو معمل بكل سهولة</h2>
       </div>
       <Container className="pb-5">
@@ -78,16 +87,22 @@ export default function DoctorsPage() {
             <Col md={2}>
               <Form.Label className="small fw-bold text-muted">في محافظة</Form.Label>
               <Form.Select value={gov} onChange={(e) => setGov(e.target.value)}>
-                <option value="">اختر المحافظة</option>
+                <option value="">كل المحافظات</option>
                 {GOVERNORATES.map((g) => (<option key={g} value={g}>{g}</option>))}
               </Form.Select>
             </Col>
             <Col md={3}>
-              <Form.Label className="small fw-bold text-muted">التأمين / المستشفى</Form.Label>
+              <Form.Label className="small fw-bold text-muted">التأمين الطبي (اختياري)</Form.Label>
               <Form.Select value={insurance} onChange={(e) => setInsurance(e.target.value)}>
-                <option value="">اختر (اختياري)</option>
-                <optgroup label="شركات التأمين">{INSURANCES.map((i) => <option key={i} value={i}>{i}</option>)}</optgroup>
-                <optgroup label="المستشفيات">{HOSPITALS.map((h) => <option key={h} value={h}>{h}</option>)}</optgroup>
+                <option value="">كل التأمينات</option>
+                <optgroup label="الأكثر اختياراً">
+                  <option value="bupa">بوبا</option>
+                  <option value="metlife">ميتلايف اليكو</option>
+                  <option value="axa">أكسا</option>
+                </optgroup>
+                <optgroup label="شركات أخرى">
+                  {INSURANCES.map((i) => <option key={i} value={i}>{i}</option>)}
+                </optgroup>
               </Form.Select>
             </Col>
             <Col md={4}>

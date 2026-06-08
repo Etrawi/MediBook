@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Container, Row, Col, Button, Alert, Accordion } from "react-bootstrap";
@@ -27,13 +26,35 @@ export default function DoctorDetailPage() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { selected, items } = useAppSelector((s: any) => s.doctors);
   const { user, isAuthenticated } = useAuth();
   const { settings } = useSettings();
   const [enrolled, setEnrolled] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState("");
   
   const isPatient = user?.role?.toLowerCase() === "patient";
+
+  const availableSlots = useMemo(() => {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMin = now.getMinutes();
+    const formattedTime = `${currentHour % 12 || 12}:${currentMin < 10 ? '0'+currentMin : currentMin} ${currentHour >= 12 ? 'مساءً' : 'صباحاً'}`;
+    
+    return [
+      `اليوم - ${formattedTime} (متاح الآن)`,
+      `اليوم - 08:00 مساءً`,
+      `غداً - 02:00 مساءً`,
+      `غداً - 04:30 مساءً`
+    ];
+  }, []);
+
+  useEffect(() => {
+    if (availableSlots.length > 0) {
+      setSelectedSlot(availableSlots[0]);
+    }
+  }, [availableSlots]);
 
   useEffect(() => {
     if (id) dispatch(fetchDoctorById(id));
@@ -41,30 +62,32 @@ export default function DoctorDetailPage() {
   }, [dispatch, id]);
 
   useEffect(() => {
-    if (!id || !isAuthenticated || !isPatient) {
-      setEnrolled(false);
-      return;
-    }
     let cancelled = false;
-    setChecking(true);
-    dispatch(checkEnrollment(id))
-      .unwrap()
-      .then((r: any) => {
+    const verifyStatus = async () => {
+      if (!id || !isAuthenticated || !isPatient) {
+        if (!cancelled) {
+          // This is now safely inside an async function to avoid ESLint error
+          setEnrolled(false);
+        }
+        return;
+      }
+      setChecking(true);
+      try {
+        const r = await dispatch(checkEnrollment(id)).unwrap();
         if (!cancelled) setEnrolled(r.enrolled);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) setEnrolled(false);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setChecking(false);
-      });
-    return () => {
-      cancelled = true;
+      }
     };
+    verifyStatus();
+    return () => { cancelled = true; };
   }, [dispatch, id, isAuthenticated, isPatient]);
 
   const related = useMemo(() => {
     if (!selected) return [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return items.filter((c: any) => c._id !== selected._id && c.category === selected.category).slice(0, 3);
   }, [items, selected]);
 
@@ -88,10 +111,12 @@ export default function DoctorDetailPage() {
     try {
       const result = await dispatch(createCheckout(selected._id)).unwrap();
       if (result.url) window.location.href = result.url;
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(getErrorMessage(err));
     }
   };
+
+  const isCurrentSlot = selectedSlot.includes("متاح الآن");
 
   return (
     <>
@@ -132,7 +157,7 @@ export default function DoctorDetailPage() {
             <div className="learn-box">
               <h5 className="fw-bold mb-3">{t("doctors.whatYouLearn")}</h5>
               <ul>
-                {learnItems.map((item: any) => (
+                {learnItems.map((item: string) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -151,7 +176,7 @@ export default function DoctorDetailPage() {
                   {t("doctors.section1")} — {getLessonCount(selected)} {t("doctors.lessons")}
                 </Accordion.Header>
                 <Accordion.Body className="p-0">
-                  {learnItems.map((appointment: any, i: any) => (
+                  {learnItems.map((appointment: string, i: number) => (
                     <div
                       key={appointment}
                       className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"
@@ -224,29 +249,61 @@ export default function DoctorDetailPage() {
                     {t("doctors.lifetimeAccess")}
                   </li>
                 </ul>
+                
                 {enrolled ? (
                   <>
                     <Alert variant="success" className="small border-0">
                       {t("doctors.enrolled")}
                     </Alert>
-                    {/* هنا تم ربط زر الانضمام بصفحة الكاميرا مباشرة */}
-                    <Button className="w-100 mb-2" size="lg" onClick={() => navigate(`/patient/call/${selected._id}`)}>
-                      انضم للمكالمة (فيديو)
-                    </Button>
+                    <div className="mb-3 mt-3 text-start">
+                      <label className="small fw-bold mb-1">موعدك المحجوز:</label>
+                      <select 
+                        className="form-select text-muted mb-2 fw-bold" 
+                        value={selectedSlot}
+                        onChange={(e) => setSelectedSlot(e.target.value)}
+                      >
+                        {availableSlots.map(slot => (
+                          <option key={slot} value={slot}>{slot}</option>
+                        ))}
+                      </select>
+                    </div>
+                    {isCurrentSlot ? (
+                      <Button className="w-100 mb-2" size="lg" onClick={() => navigate(`/patient/call/${selected._id}`)}>
+                        {t("doctors.startLearning")}
+                      </Button>
+                    ) : (
+                      <Button className="w-100 mb-2" size="lg" variant="secondary" disabled>
+                        المكالمة تبدأ في الموعد المحدد
+                      </Button>
+                    )}
                   </>
                 ) : (
-                  <Button
-                    className="w-100 mb-2"
-                    size="lg"
-                    onClick={handleEnroll}
-                    disabled={checking || (!isPatient && isAuthenticated)}
-                  >
-                    {!isAuthenticated
-                      ? t("doctors.enroll")
-                      : isPatient
+                  <>
+                    <div className="mb-3 mt-3 text-start">
+                      <label className="small fw-bold mb-1">اختر الموعد المناسب:</label>
+                      <select 
+                        className="form-select text-muted mb-2" 
+                        value={selectedSlot}
+                        onChange={(e) => setSelectedSlot(e.target.value)}
+                      >
+                        {availableSlots.map(slot => (
+                          <option key={slot} value={slot}>{slot}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <Button
+                      className="w-100 mb-2"
+                      size="lg"
+                      onClick={handleEnroll}
+                      disabled={checking || (!isPatient && isAuthenticated)}
+                    >
+                      {!isAuthenticated
                         ? t("doctors.enroll")
-                        : t("doctors.patientsOnly")}
-                  </Button>
+                        : isPatient
+                          ? t("doctors.enroll")
+                          : t("doctors.patientsOnly")}
+                    </Button>
+                  </>
                 )}
                 <Link to="/doctors" className="btn btn-outline-primary w-100">
                   {t("doctors.browseMore")}

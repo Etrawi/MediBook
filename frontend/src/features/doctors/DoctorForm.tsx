@@ -4,9 +4,7 @@ import { Form, Button, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import apiClient, { getErrorMessage } from "../../network/apiClient";
-import type { Doctor } from "../../types/doctor";
-import type { Author } from "../../types/doctor";
-// 1. استدعاء قائمة التخصصات الطبية اللي عملناها
+import type { Doctor, Author } from "../../types/doctor";
 import { ALL_SPECIALTIES } from "../../utils/specialties";
 
 interface Props {
@@ -21,7 +19,6 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
   const [description, setDescription] = useState(doctor?.description || "");
   const [price, setPrice] = useState(doctor?.price?.toString() || "200");
   const [discount, setDiscount] = useState(doctor?.discount?.toString() || "0");
-  // 2. تغيير التخصص الافتراضي لتخصص طبي
   const [category, setCategory] = useState(doctor?.category || "general-practice");
   const [author, setAuthor] = useState(
     typeof doctor?.author === "object" ? doctor.author._id : (doctor?.author as string) || "",
@@ -62,12 +59,12 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
         await apiClient.put(`/api/doctors/${doctor._id}`, form, {
           headers: { "Content-Type": "multipart/form-data" },
         });
-        toast.success("تم تحديث بيانات الطبيب بنجاح");
+        toast.success("Doctor updated successfully");
       } else {
         await apiClient.post("/api/doctors", form, {
           headers: { "Content-Type": "multipart/form-data" },
         });
-        toast.success("تم إضافة الطبيب بنجاح");
+        toast.success("Doctor created successfully");
       }
       navigate(redirectTo);
     } catch (err) {
@@ -82,16 +79,15 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
       <Row>
         <Col md={6}>
           <Form.Group className="mb-3">
-            <Form.Label>اسم الطبيب (Title)</Form.Label>
-            <Form.Control value={title} onChange={(e) => setTitle(e.target.value)} required minLength={5} placeholder="مثال: د. أنور محمد" />
+            <Form.Label>Doctor Name (Title)</Form.Label>
+            <Form.Control value={title} onChange={(e) => setTitle(e.target.value)} required minLength={5} placeholder="e.g. Dr. Anwr Mohamed" />
           </Form.Group>
         </Col>
         <Col md={6}>
           <Form.Group className="mb-3">
-            <Form.Label>التخصص (Category)</Form.Label>
-            {/* 3. هنا خلينا الـ Dropdown يعرض التخصصات الطبية */}
+            <Form.Label>Specialty (Category)</Form.Label>
             <Form.Select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="" disabled>اختر التخصص...</option>
+              <option value="" disabled>Select Specialty...</option>
               {ALL_SPECIALTIES.map((spec) => (
                 <option key={spec.id} value={spec.id}>
                   {spec.label}
@@ -102,25 +98,25 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
         </Col>
       </Row>
       <Form.Group className="mb-3">
-        <Form.Label>نبذة عن الطبيب (Description)</Form.Label>
+        <Form.Label>About Doctor (Description)</Form.Label>
         <Form.Control as="textarea" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} required minLength={25} />
       </Form.Group>
       <Row>
         <Col md={4}>
           <Form.Group className="mb-3">
-            <Form.Label>سعر الكشف بالجنيه (Price)</Form.Label>
+            <Form.Label>Consultation Fee (EGP)</Form.Label>
             <Form.Control type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
           </Form.Group>
         </Col>
         <Col md={4}>
           <Form.Group className="mb-3">
-            <Form.Label>خصم (Discount)</Form.Label>
+            <Form.Label>Discount</Form.Label>
             <Form.Control type="number" value={discount} onChange={(e) => setDiscount(e.target.value)} />
           </Form.Group>
         </Col>
         <Col md={4}>
           <Form.Group className="mb-3">
-            <Form.Label>المؤلف / مقدم الخدمة (Author)</Form.Label>
+            <Form.Label>Provider (Author)</Form.Label>
             <Form.Select value={author} onChange={(e) => setAuthor(e.target.value)} required>
               <option value="">Select author...</option>
               {authors.map((a) => (
@@ -131,21 +127,21 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
         </Col>
       </Row>
       <Form.Group className="mb-3">
-        <Form.Label>الكلمات المفتاحية (Tags)</Form.Label>
-        <Form.Control value={tags} onChange={(e) => setTags(e.target.value)} placeholder="مثال: قلب, باطنة, استشارة" required />
+        <Form.Label>Tags</Form.Label>
+        <Form.Control value={tags} onChange={(e) => setTags(e.target.value)} placeholder="e.g. Cardiology, Consultation" required />
       </Form.Group>
       <Form.Group className="mb-3">
-        <Form.Label>صورة الطبيب (Cover image)</Form.Label>
+        <Form.Label>Cover Image</Form.Label>
         <Form.Control type="file" accept="image/*" onChange={(e) => setCover((e.target as HTMLInputElement).files?.[0] || null)} />
       </Form.Group>
       <Form.Check
         type="switch"
         className="mb-3"
-        label="نشر الطبيب (Published)"
+        label="Publish Profile"
         checked={isPublished}
         onChange={(e) => setIsPublished(e.target.checked)}
       />
-      <Button type="submit" variant="success" disabled={loading}>{loading ? "جاري الحفظ..." : "حفظ بيانات الطبيب"}</Button>
+      <Button type="submit" variant="success" disabled={loading}>{loading ? "Saving..." : "Save Profile"}</Button>
     </Form>
   );
 }

@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
-import { Form, Button, Alert, Card } from "react-bootstrap";
-import { useTranslation } from "react-i18next";
+import { Form, Button, Card, Row, Col } from "react-bootstrap";
 import { toast } from "react-toastify";
 import apiClient, { getErrorMessage } from "../../network/apiClient";
 import PageHeader from "../../components/PageHeader/PageHeader";
@@ -13,13 +12,19 @@ import { useAppDispatch } from "../../hooks";
 import type { PaymentRecord } from "../../types/payment";
 
 export default function ProfilePage() {
-  const { t } = useTranslation();
   const { user } = useAuth();
   const dispatch = useAppDispatch();
+  
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
+  // @ts-expect-error Ignoring custom fields missing in base type
+  const [phone, setPhone] = useState(user?.phone || "");
+  // @ts-expect-error Ignoring custom fields missing in base type
+  const [address, setAddress] = useState(user?.address || "");
+  // @ts-expect-error Ignoring custom fields missing in base type
+  const [insurance, setInsurance] = useState(user?.insurance || "");
   const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
+  
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [paymentsLoading, setPaymentsLoading] = useState(true);
 
@@ -33,13 +38,12 @@ export default function ProfilePage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      const payload: Record<string, string> = { name, email };
+      const payload: Record<string, string> = { name, email, phone, address, insurance };
       if (password) payload.password = password;
       await apiClient.patch("/api/users/me", payload);
       await dispatch(fetchMe());
-      setMessage("Profile updated.");
       setPassword("");
-      toast.success("Saved");
+      toast.success("تم تحديث بياناتك بنجاح");
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
@@ -47,33 +51,55 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title={t("nav.profile")} />
-      {message && <Alert variant="success">{message}</Alert>}
-      <Form onSubmit={handleSubmit} style={{ maxWidth: 480 }} className="mb-5">
-        <Form.Group className="mb-3">
-          <Form.Label>{t("auth.name")}</Form.Label>
-          <Form.Control value={name} onChange={(e) => setName(e.target.value)} required />
-        </Form.Group>
-        <Form.Group className="mb-3">
-          <Form.Label>{t("auth.email")}</Form.Label>
-          <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </Form.Group>
-        <Form.Group className="mb-3">
-          <Form.Label>New {t("auth.password")} (optional)</Form.Label>
-          <Form.Control type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} />
-        </Form.Group>
-        <Button type="submit">{t("dashboard.save")}</Button>
-      </Form>
+      <PageHeader title="إدارة الملف الشخصي" />
+      <Card className="border-0 shadow-sm p-4 mb-5" style={{ maxWidth: "800px" }}>
+        <h5 className="fw-bold mb-4 text-primary">تحديث بيانات المريض الأساسية</h5>
+        <Form onSubmit={handleSubmit}>
+          <Row className="g-3">
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label className="small fw-bold">الاسم بالكامل</Form.Label>
+                <Form.Control value={name} onChange={(e) => setName(e.target.value)} required />
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label className="small fw-bold">البريد الإلكتروني</Form.Label>
+                <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label className="small fw-bold">رقم الموبايل</Form.Label>
+                <Form.Control type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" />
+              </Form.Group>
+            </Col>
+            <Col md={6}>
+              <Form.Group>
+                <Form.Label className="small fw-bold">المدينة / العنوان</Form.Label>
+                <Form.Control type="text" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="مثال: طنطا، الغربية" />
+              </Form.Group>
+            </Col>
+            <Col md={12}>
+              <Form.Group>
+                <Form.Label className="small fw-bold">التأمين الطبي الخاص بك</Form.Label>
+                <Form.Control type="text" value={insurance} onChange={(e) => setInsurance(e.target.value)} placeholder="اكتب اسم شركة التأمين..." />
+              </Form.Group>
+            </Col>
+            <Col md={12}>
+              <Form.Group>
+                <Form.Label className="small fw-bold text-danger">تغيير كلمة المرور (اختياري)</Form.Label>
+                <Form.Control type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} placeholder="اتركه فارغاً إذا لم ترغب في التغيير" />
+              </Form.Group>
+            </Col>
+          </Row>
+          <Button type="submit" variant="primary" className="mt-4 px-5 fw-bold">حفظ التعديلات</Button>
+        </Form>
+      </Card>
 
-      <Card className="border-0 shadow-sm">
-        <Card.Body>
-          <h5 className="fw-bold mb-3">{t("payments.myTitle")}</h5>
-          {paymentsLoading ? (
-            <LoadingSpinner />
-          ) : (
-            <PaymentsTable payments={payments} showDoctorLink />
-          )}
-        </Card.Body>
+      <Card className="border-0 shadow-sm p-4">
+        <h5 className="fw-bold mb-3">السجل الطبي والمدفوعات</h5>
+        {paymentsLoading ? <LoadingSpinner /> : <PaymentsTable payments={payments} showDoctorLink />}
       </Card>
     </>
   );

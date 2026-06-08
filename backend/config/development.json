@@ -1,9 +1,9 @@
 {
-    "name": "MyApp  Development",
+    "name": "MediBook Development",
     "version": "1.0.0",
-    "description": "MyApp Development Environment",
+    "description": "MediBook Development Environment",
     "env": "development",
-    "port": 3000,
+    "port": 3500,
     "mail": {
         "host": "smtp.devmail.com",
         "port": 587

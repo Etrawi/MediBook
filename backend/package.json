@@ -1,15 +1,20 @@
 {
-  "name": "node-first-app",
+  "name": "medibook-api",
   "version": "1.0.0",
-  "description": "Doctor platform API",
+  "description": "MediBook Medical Platform API",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "emad",
+  "keywords": [
+    "medical",
+    "booking",
+    "api",
+    "medibook"
+  ],
+  "author": "Anwr Mohamed",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -23,7 +28,7 @@
     "joi": "^18.1.2",
     "jsonwebtoken": "^9.0.3",
     "lodash": "^4.18.1",
-    "mongoose": "^9.3.3",
+    "mongoose": "^9.6.3",
     "morgan": "^1.10.1",
     "multer": "^2.1.1",
     "stripe": "^17.7.0",
@@ -33,6 +38,6 @@
   },
   "devDependencies": {
     "jshint": "^2.13.6",
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.14"
   }
 }

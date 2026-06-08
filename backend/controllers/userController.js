@@ -81,6 +81,11 @@ exports.updateMe = async (req, res) => {
 
   if (req.body.name) user.name = req.body.name;
   if (req.body.email) user.email = req.body.email.toLowerCase();
+  
+  // الحقول الجديدة للمريض
+  if (req.body.phone) user.phone = req.body.phone;
+  if (req.body.address) user.address = req.body.address;
+  if (req.body.birthDate) user.birthDate = req.body.birthDate;
 
   if (req.body.password) {
     const salt = await bcrypt.genSalt(10);

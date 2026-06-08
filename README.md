@@ -1,4 +1,3 @@
-Markdown
 # MediBook – Full-Stack Medical Booking Platform 🩺
 
 MediBook is a comprehensive medical booking platform (Vezeeta-like) developed as a **Graduation Project** under the **DEPI Scholarship**. 
@@ -52,32 +51,27 @@ Developed and finalized by the core team:
 ### 1. Backend Setup
 ```bash
 cd backend
-nvm use # Optional: uses the Node version specified in .nvmrc
+nvm use 
 npm install
-Create a .env file in the backend directory (refer to .env.example)
 
-Bash
-# Inject mock doctors and specialties (Optional)
+# Inject mock doctors and specialties
 node seed.js 
+
 # Start the server
 npm run dev
-
-
 2. Frontend Setup
 Bash
 cd frontend
 nvm use
 npm install
+
 # Start the client
 npm run dev
-
-
 📚 API Documentation
 Detailed API documentation and testing environments are provided via Postman.
 
 Navigate to docs/postman/MediBook-API.postman_collection.json.
 
 Import the collection into Postman to explore endpoints for Auth, Users, Specialties, Doctors, Appointments, and Payments.
-
 
 © MediBook – DEPI Graduation Project

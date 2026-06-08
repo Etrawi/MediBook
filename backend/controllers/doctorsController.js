@@ -64,6 +64,45 @@ exports.getLearn = async (req, res) => {
   res.status(200).send(doctor);
 };
 
+exports.getAvailableSlots = async (req, res) => {
+  try {
+    const { docId, date } = req.body;
+    const doctor = await Doctor.findById(docId);
+    
+    if (!doctor) {
+      return res.status(404).send({ message: "Doctor not found" });
+    }
+
+    const dayOfWeek = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
+    const availability = doctor.availability.find(a => a.day === dayOfWeek);
+
+    if (!availability) {
+      return res.send({ slots: [] });
+    }
+
+    const { startTime, endTime, slotDuration } = availability;
+    const slots = [];
+    
+    let start = new Date(`${date}T${startTime}:00`);
+    const end = new Date(`${date}T${endTime}:00`);
+
+    const bookedAppointments = await Enrollment.find({ doctor: docId, status: "active" });
+    const bookedTimes = bookedAppointments.map(app => app.purchasedAt.toTimeString().substring(0, 5));
+
+    while (start < end) {
+      const timeString = start.toTimeString().substring(0, 5);
+      if (!bookedTimes.includes(timeString)) {
+        slots.push(timeString);
+      }
+      start.setMinutes(start.getMinutes() + (slotDuration || 30));
+    }
+
+    res.send({ slots });
+  } catch (error) {
+    res.status(500).send({ message: error.message });
+  }
+};
+
 function buildDoctorFromBody(req) {
   const files = req.files || {};
   const coverFile = files.doctorCover && files.doctorCover[0];
@@ -84,6 +123,7 @@ function buildDoctorFromBody(req) {
     isPublished: req.body.isPublished === true || req.body.isPublished === "true",
     category: req.body.category,
     professor: req.user.role === "doctor" ? req.user._id : (req.body.professor || req.user._id),
+    availability: req.body.availability || []
   };
 }
 

@@ -1,5 +1,6 @@
 require("dotenv").config();
 const express = require("express");
+const path = require("path");
 const connectDatabase = require("./startup/database");
 
 async function start() {

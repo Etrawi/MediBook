@@ -3,7 +3,7 @@ const Joi = require("joi");
 const jwt = require("jsonwebtoken");
 const config = require("config");
 
-const ROLES = ["admin", "doctor", "patient"];
+const ROLES = ["admin", "Doctor", "Patient"];
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -24,6 +24,18 @@ const userSchema = new mongoose.Schema({
     required: true,
     minlength: 8,
     maxlength: 1024,
+  },
+  phone: {
+    type: String,
+    default: "",
+  },
+  address: {
+    type: String,
+    default: "",
+  },
+  birthDate: {
+    type: String,
+    default: "",
   },
   role: {
     type: String,
@@ -49,6 +61,9 @@ function handleUserValidation(user, options = {}) {
       then: Joi.optional(),
       otherwise: Joi.required(),
     }),
+    phone: Joi.string().allow("").optional(),
+    address: Joi.string().allow("").optional(),
+    birthDate: Joi.string().allow("").optional(),
     role: Joi.string().valid(...ROLES),
     isActive: Joi.boolean().optional(),
   });
@@ -75,6 +90,9 @@ userSchema.methods.toPublicJSON = function () {
     _id: this._id,
     name: this.name,
     email: this.email,
+    phone: this.phone,
+    address: this.address,
+    birthDate: this.birthDate,
     role: this.role,
     isActive: this.isActive,
     dataCreated: this.dataCreated,

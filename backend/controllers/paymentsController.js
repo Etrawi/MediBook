@@ -25,7 +25,7 @@ async function recordPayment({
   patientId,
   doctorId,
   amount,
-  currency = "usd",
+  currency = "egp",
   status = "completed",
   stripeRef,
   stripePaymentIntentId,
@@ -52,6 +52,7 @@ async function recordPayment({
     patient: patientId,
     doctor: doctorId,
   });
+  
   if (existingForDoctor) {
     await Enrollment.findOneAndUpdate(
       { patient: patientId, doctor: doctorId },
@@ -120,6 +121,7 @@ exports.createCheckout = async (req, res) => {
       doctor: doctor._id,
       status: "active",
     });
+    
     if (existing) {
       return res.status(400).send({ message: "Already booked with this doctor." });
     }
@@ -152,7 +154,7 @@ exports.createCheckout = async (req, res) => {
       line_items: [
         {
           price_data: {
-            currency: "usd",
+            currency: "egp",
             product_data: { 
               name: doctor.title, 
               description: doctor.description?.substring(0, 200), 
@@ -170,7 +172,6 @@ exports.createCheckout = async (req, res) => {
 
     res.send({ url: session.url, sessionId: session.id });
   } catch (err) {
-    console.error("Stripe Error:", err);
     res.status(500).send({ message: "حدث خطأ أثناء إعداد الدفع", error: err.message });
   }
 };
@@ -208,7 +209,7 @@ async function handleCheckoutSessionCompleted(stripe, session) {
   }
   const { doctorId, patientId } = data.metadata || {};
   const amount = data.amount_total != null ? data.amount_total / 100 : undefined;
-  const currency = data.currency || "usd";
+  const currency = data.currency || "egp";
 
   return fulfillEnrollment({
     patientId,
@@ -243,7 +244,7 @@ async function handlePaymentIntentSucceeded(stripe, paymentIntent) {
     patientId,
     doctorId,
     amount,
-    currency: paymentIntent.currency || "usd",
+    currency: paymentIntent.currency || "egp",
     stripeRef: paymentIntent.id,
     stripePaymentIntentId: paymentIntent.id,
   });

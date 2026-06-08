@@ -10,25 +10,28 @@ router.get("/", doctorsController.getAll);
 router.get("/mine", [auth, authorize("doctor", "admin")], doctorsController.getMine);
 router.get("/:id/learn", auth, doctorsController.getLearn);
 router.get("/:id", doctorsController.getById);
+
+router.post("/get-slots", doctorsController.getAvailableSlots);
+
 router.post(
   "/",
   [auth, authorize("admin", "doctor"), doctorImagesUpload],
-  doctorsController.create,
+  doctorsController.create
 );
 router.put(
   "/:id",
   [auth, authorize("admin", "doctor"), doctorImagesUpload],
-  doctorsController.update,
+  doctorsController.update
 );
 router.patch(
   "/:id/publish",
   [auth, authorize("admin")],
-  doctorsController.setPublished,
+  doctorsController.setPublished
 );
 router.delete(
   "/:id",
   [auth, authorize("admin", "doctor")],
-  doctorsController.delete,
+  doctorsController.delete
 );
 
 module.exports = router;

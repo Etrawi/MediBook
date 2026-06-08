@@ -32,6 +32,7 @@ import AdminSettingsPage from "../pages/admin/AdminSettingsPage";
 import AdminPaymentsPage from "../pages/admin/AdminPaymentsPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import { useTranslation } from "react-i18next";
+import type { UserRole } from "../types/user";
 
 function AdminLayoutWrapper() {
   const { t } = useTranslation();
@@ -96,19 +97,16 @@ export function AppRoutes() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        {/* السماح بجميع الأشكال للمريض */}
-        <Route element={<RoleRoute roles={["Patient", "patient"] as any} />}>
+        <Route element={<RoleRoute roles={["Patient", "patient"] as unknown as UserRole[]} />}>
           <Route element={<PatientLayoutWrapper />}>
             <Route path="/patient" element={<PatientOverviewPage />} />
             <Route path="/patient/my-doctors" element={<MyDoctorsPage />} />
             <Route path="/patient/profile" element={<ProfilePage />} />
           </Route>
-          {/* غرفة المكالمة مفتوحة للمريض عشان الديمو */}
           <Route path="/patient/call/:id" element={<VideoCallPage />} />
         </Route>
 
-        {/* السماح بجميع الأشكال للطبيب */}
-        <Route element={<RoleRoute roles={["Doctor", "doctor", "professor"] as any} />}>
+        <Route element={<RoleRoute roles={["Doctor", "doctor", "professor"] as unknown as UserRole[]} />}>
           <Route element={<ProfessorLayoutWrapper />}>
             <Route path="/professor" element={<ProfessorOverviewPage />} />
             <Route path="/professor/doctors" element={<ProfessorDoctorsPage />} />
@@ -117,8 +115,7 @@ export function AppRoutes() {
           </Route>
         </Route>
 
-        {/* السماح للأدمن */}
-        <Route element={<RoleRoute roles={["admin"] as any} />}>
+        <Route element={<RoleRoute roles={["admin"] as unknown as UserRole[]} />}>
           <Route element={<AdminLayoutWrapper />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/doctors" element={<AdminDoctorsPage />} />

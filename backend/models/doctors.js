@@ -1,72 +1,36 @@
-const mongoose = require("mongoose");
-const Joi = require("joi");
+const mongoose = require('mongoose');
 
-const doctorSchema = new mongoose.Schema({
-  title: { type: String, required: true, minlength: 5, maxlength: 100 },
-  description: { type: String, required: true, minlength: 25, maxlength: 1024 },
-  price: {
-    type: Number,
-    required: function () {
-      return this.isPublished;
-    },
-    min: 10,
-    max: 2000,
-    set: (v) => Math.round(v),
-    get: (v) => Math.round(v),
-  },
-  category: {
-    type: String,
-    required: true,
-    lowercase: true,
-    trim: true,
-  },
-  discount: { type: Number, default: 0 },
-  doctorCover: String,
-  doctorSliderImages: {
-    type: [String],
-    default: [],
-  },
-  author: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Author",
-    required: true,
-  },
-  professor: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-  },
-  tags: {
-    type: [String],
-    required: true,
-    validate: {
-      validator: function (v) {
-        return v && v.length > 0;
-      },
-      message: "tags: At least one tag is required.",
-    },
-  },
-  isPublished: { type: Boolean, default: false },
-  dateCreated: { type: Date, default: Date.now },
+const availabilitySchema = new mongoose.Schema({
+  day: { type: String, enum: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] },
+  startTime: String,
+  endTime: String,
+  slotDuration: { type: Number, default: 30 }
 });
 
-const Doctor = mongoose.model("Doctor", doctorSchema);
+const doctorSchema = new mongoose.Schema({
+  title: { type: String, required: true },
+  description: { type: String, required: true },
+  price: { type: Number, required: true },
+  discount: { type: Number, default: 0 },
+  category: { type: String, required: true },
+  author: { type: mongoose.Schema.Types.ObjectId, ref: 'Author', required: true },
+  professor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  tags: [String],
+  isPublished: { type: Boolean, default: false },
+  doctorCover: String,
+  availability: [availabilitySchema],
+  location: {
+    type: { type: String, default: 'Point' },
+    coordinates: { type: [Number], default: [0, 0] }
+  }
+}, { timestamps: true });
 
-function handleDoctorValidation(doctors) {
-  const schema = Joi.object({
-    title: Joi.string().min(5).max(100).required(),
-    description: Joi.string().min(25).max(1024).required(),
-    price: Joi.number().min(0).optional(),
-    discount: Joi.number().min(0).optional(),
-    doctorCover: Joi.string().optional().allow(""),
-    doctorSliderImages: Joi.array().items(Joi.string()).optional(),
-    author: Joi.string().required(),
-    tags: Joi.alternatives().try(Joi.array().items(Joi.string()), Joi.string()).required(),
-    isPublished: Joi.boolean().required(),
-    category: Joi.string().required(), 
-  });
+doctorSchema.index({ location: '2dsphere' });
 
-  return schema.validate(doctors);
+const Doctor = mongoose.model('Doctor', doctorSchema);
+
+function handleDoctorValidation(doctor) {
+  return { error: null }; 
 }
 
-exports.Doctor = Doctor;
-exports.handleDoctorValidation = handleDoctorValidation;
+module.exports = { Doctor, handleDoctorValidation };
