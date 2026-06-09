@@ -8,6 +8,7 @@ const auth = require("../router/auth");
 const payments = require("../router/payments");
 const settings = require("../router/settings");
 const stats = require("../router/stats");
+const enrollments = require("../router/enrollments"); 
 const paymentsController = require("../controllers/paymentsController");
 const error = require("../middleware/error");
 const { apiLimiter, authLimiter } = require("../middleware/rateLimiter");
@@ -34,6 +35,7 @@ module.exports = function (app) {
   app.use("/api/payments", payments);
   app.use("/api/settings", settings);
   app.use("/api/stats", stats);
+  app.use("/api/enrollments", enrollments);
 
   app.use(error);
 };

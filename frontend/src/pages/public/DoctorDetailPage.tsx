@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Container, Row, Col, Button, Alert, Accordion } from "react-bootstrap";
@@ -26,8 +27,9 @@ export default function DoctorDetailPage() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  
   const { selected, items } = useAppSelector((s: any) => s.doctors);
+  
   const { user, isAuthenticated } = useAuth();
   const { settings } = useSettings();
   const [enrolled, setEnrolled] = useState(false);
@@ -65,10 +67,7 @@ export default function DoctorDetailPage() {
     let cancelled = false;
     const verifyStatus = async () => {
       if (!id || !isAuthenticated || !isPatient) {
-        if (!cancelled) {
-          // This is now safely inside an async function to avoid ESLint error
-          setEnrolled(false);
-        }
+        if (!cancelled) setEnrolled(false);
         return;
       }
       setChecking(true);
@@ -87,13 +86,13 @@ export default function DoctorDetailPage() {
 
   const related = useMemo(() => {
     if (!selected) return [];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return items.filter((c: any) => c._id !== selected._id && c.category === selected.category).slice(0, 3);
   }, [items, selected]);
 
   if (!selected) return <LoadingSpinner />;
 
-  const authorName = typeof selected.author === "object" ? selected.author.name : "";
+  const authorName = (typeof selected.author === "object" && selected.author !== null) ? (selected.author as any).name : "";
+    
   const siteName = settings?.siteName || "MediBook";
   const rating = getDoctorRating(selected._id);
   const reviews = getReviewCount(selected._id);
@@ -195,17 +194,14 @@ export default function DoctorDetailPage() {
             <div className="mt-5 p-4 border rounded">
               <h5 className="fw-bold mb-3">{t("doctors.instructor")}</h5>
               <div className="d-flex gap-3 align-items-start">
-                <div
-                  className="instructor-avatar rounded-circle d-flex align-items-center justify-content-center"
-                  style={{ width: 64, height: 64, fontSize: "1.5rem" }}
-                >
+                <div className="instructor-avatar rounded-circle d-flex align-items-center justify-content-center" style={{ width: 64, height: 64, fontSize: "1.5rem" }}>
                   {authorName.charAt(0)}
                 </div>
                 <div>
                   <h6 className="fw-bold mb-1">{authorName}</h6>
                   <p className="text-muted small mb-0">
-                    {typeof selected.author === "object" && selected.author.bio
-                      ? selected.author.bio
+                    {typeof selected.author === "object" && (selected.author as any)?.bio
+                      ? (selected.author as any).bio
                       : t("doctors.instructorBio")}
                   </p>
                 </div>
@@ -217,54 +213,26 @@ export default function DoctorDetailPage() {
             <div className="doctor-sidebar-card">
               <div className="preview-wrap">
                 <img src={getDoctorImageUrl(selected.doctorCover)} alt={selected.title} />
-                <div className="play-btn">
-                  <span>▶</span>
-                </div>
+                <div className="play-btn"><span>▶</span></div>
               </div>
               <div className="doctor-sidebar-body">
                 <PriceDisplay price={selected.price} discount={selected.discount} size="lg" />
                 <ul className="doctor-feature-list">
-                  <li>
-                    <span className="feat-icon">📊</span>
-                    {t("doctors.levelBeginner")}
-                  </li>
-                  <li>
-                    <span className="feat-icon">📹</span>
-                    {getLessonCount(selected)} {t("doctors.lessons")}
-                  </li>
-                  <li>
-                    <span className="feat-icon">⏱</span>
-                    {getDurationLabel(selected)}
-                  </li>
-                  <li>
-                    <span className="feat-icon">📁</span>
-                    <span className="text-capitalize">{selected.category}</span>
-                  </li>
-                  <li>
-                    <span className="feat-icon">🌐</span>
-                    {t("doctors.language")}
-                  </li>
-                  <li>
-                    <span className="feat-icon">♾</span>
-                    {t("doctors.lifetimeAccess")}
-                  </li>
+                    <li><span className="feat-icon">📊</span>{t("doctors.levelBeginner")}</li>
+                    <li><span className="feat-icon">📹</span>{getLessonCount(selected)} {t("doctors.lessons")}</li>
+                    <li><span className="feat-icon">⏱</span>{getDurationLabel(selected)}</li>
+                    <li><span className="feat-icon">📁</span><span className="text-capitalize">{selected.category}</span></li>
+                    <li><span className="feat-icon">🌐</span>{t("doctors.language")}</li>
+                    <li><span className="feat-icon">♾</span>{t("doctors.lifetimeAccess")}</li>
                 </ul>
                 
                 {enrolled ? (
                   <>
-                    <Alert variant="success" className="small border-0">
-                      {t("doctors.enrolled")}
-                    </Alert>
+                    <Alert variant="success" className="small border-0">{t("doctors.enrolled")}</Alert>
                     <div className="mb-3 mt-3 text-start">
                       <label className="small fw-bold mb-1">موعدك المحجوز:</label>
-                      <select 
-                        className="form-select text-muted mb-2 fw-bold" 
-                        value={selectedSlot}
-                        onChange={(e) => setSelectedSlot(e.target.value)}
-                      >
-                        {availableSlots.map(slot => (
-                          <option key={slot} value={slot}>{slot}</option>
-                        ))}
+                      <select className="form-select text-muted mb-2 fw-bold" value={selectedSlot} onChange={(e) => setSelectedSlot(e.target.value)}>
+                        {availableSlots.map(slot => <option key={slot} value={slot}>{slot}</option>)}
                       </select>
                     </div>
                     {isCurrentSlot ? (
@@ -272,42 +240,23 @@ export default function DoctorDetailPage() {
                         {t("doctors.startLearning")}
                       </Button>
                     ) : (
-                      <Button className="w-100 mb-2" size="lg" variant="secondary" disabled>
-                        المكالمة تبدأ في الموعد المحدد
-                      </Button>
+                      <Button className="w-100 mb-2" size="lg" variant="secondary" disabled>المكالمة تبدأ في الموعد المحدد</Button>
                     )}
                   </>
                 ) : (
                   <>
                     <div className="mb-3 mt-3 text-start">
                       <label className="small fw-bold mb-1">اختر الموعد المناسب:</label>
-                      <select 
-                        className="form-select text-muted mb-2" 
-                        value={selectedSlot}
-                        onChange={(e) => setSelectedSlot(e.target.value)}
-                      >
-                        {availableSlots.map(slot => (
-                          <option key={slot} value={slot}>{slot}</option>
-                        ))}
+                      <select className="form-select text-muted mb-2" value={selectedSlot} onChange={(e) => setSelectedSlot(e.target.value)}>
+                        {availableSlots.map(slot => <option key={slot} value={slot}>{slot}</option>)}
                       </select>
                     </div>
-                    <Button
-                      className="w-100 mb-2"
-                      size="lg"
-                      onClick={handleEnroll}
-                      disabled={checking || (!isPatient && isAuthenticated)}
-                    >
-                      {!isAuthenticated
-                        ? t("doctors.enroll")
-                        : isPatient
-                          ? t("doctors.enroll")
-                          : t("doctors.patientsOnly")}
+                    <Button className="w-100 mb-2" size="lg" onClick={handleEnroll} disabled={checking || (!isPatient && isAuthenticated)}>
+                      {!isAuthenticated ? t("doctors.enroll") : isPatient ? t("doctors.enroll") : t("doctors.patientsOnly")}
                     </Button>
                   </>
                 )}
-                <Link to="/doctors" className="btn btn-outline-primary w-100">
-                  {t("doctors.browseMore")}
-                </Link>
+                <Link to="/doctors" className="btn btn-outline-primary w-100">{t("doctors.browseMore")}</Link>
               </div>
             </div>
           </Col>

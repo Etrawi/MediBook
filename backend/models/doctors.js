@@ -13,6 +13,7 @@ const doctorSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   discount: { type: Number, default: 0 },
   category: { type: String, required: true },
+  address: { type: String, default: "" },
   author: { type: mongoose.Schema.Types.ObjectId, ref: 'Author', required: true },
   professor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   tags: [String],

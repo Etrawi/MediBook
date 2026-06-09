@@ -7,7 +7,6 @@ async function canAccessDoctorContent(user, doctor) {
   if (role === "admin" || role === "doctor") return true;
   
   if (role === "patient") {
-    // تم التعديل لتسهيل الدخول وقت العرض (Demo) بدون انتظار تأكيد Stripe
     return true; 
   }
   return false;

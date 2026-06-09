@@ -1,6 +1,8 @@
-import { Table, Badge } from "react-bootstrap";
+import { Table, Badge, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
+import apiClient, { getErrorMessage } from "../../network/apiClient";
 import type { PaymentRecord } from "../../types/payment";
 import { formatMoney } from "../../utils/formatPrice";
 
@@ -11,25 +13,26 @@ interface Props {
 }
 
 function doctorTitle(p: PaymentRecord): string {
-  return typeof p.doctor === "object" ? p.doctor.name : "—";
+  return (p.doctor && typeof p.doctor === "object") ? (p.doctor.title || p.doctor.name || "—") : "—";
 }
 
 function doctorId(p: PaymentRecord): string | null {
-  return typeof p.doctor === "object" ? p.doctor._id : null;
+  return (p.doctor && typeof p.doctor === "object") ? (p.doctor._id || null) : null;
 }
 
 function patientName(p: PaymentRecord): string {
-  return typeof p.patient === "object" ? p.patient.name : "—";
+  return (p.patient && typeof p.patient === "object") ? (p.patient.name || "—") : "—";
 }
 
 function patientEmail(p: PaymentRecord): string {
-  return typeof p.patient === "object" ? p.patient.email : "";
+  return (p.patient && typeof p.patient === "object") ? (p.patient.email || "") : "";
 }
 
 function statusVariant(status: string): string {
   if (status === "completed") return "success";
   if (status === "free") return "info";
   if (status === "refunded") return "warning";
+  if (status === "cancelled") return "danger";
   return "secondary";
 }
 
@@ -40,6 +43,17 @@ export default function PaymentsTable({
 }: Props) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
+
+  const handleCancel = async (paymentId: string) => {
+    if (!confirm("هل أنت متأكد من إلغاء الموعد؟ سيتم تطبيق سياسة الاسترداد الخاصة بالمنصة.")) return;
+    try {
+      await apiClient.patch(`/api/payments/cancel/${paymentId}`); 
+      toast.success("تم إلغاء الموعد بنجاح");
+      window.location.reload(); 
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  };
 
   if (!payments.length) {
     return <p className="text-muted mb-0">{t("payments.empty")}</p>;
@@ -54,6 +68,7 @@ export default function PaymentsTable({
           <th>{t("payments.doctor")}</th>
           <th>{t("payments.amount")}</th>
           <th>{t("payments.status")}</th>
+          <th>إجراءات</th>
         </tr>
       </thead>
       <tbody>
@@ -82,6 +97,17 @@ export default function PaymentsTable({
                 <Badge bg={statusVariant(p.status)} className="text-capitalize">
                   {t(`payments.statuses.${p.status}`)}
                 </Badge>
+              </td>
+              <td>
+                {p.status === "completed" && (
+                  <Button 
+                    size="sm" 
+                    variant="outline-danger" 
+                    onClick={() => handleCancel(p._id)}
+                  >
+                    إلغاء
+                  </Button>
+                )}
               </td>
             </tr>
           );

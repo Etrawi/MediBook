@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { Container, Row, Col, Form, Badge } from "react-bootstrap";
+import { Container, Row, Col, Form, Badge, Button } from "react-bootstrap";
 import { useSearchParams } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { fetchDoctors } from "../../slices/doctors/doctorsSlice";
@@ -7,6 +7,7 @@ import DoctorGrid from "../../features/doctors/DoctorGrid";
 import { ALL_SPECIALTIES } from "../../utils/specialties";
 import type { RootState } from "../../store/store";
 import type { Doctor } from "../../types/doctor";
+import { useGeolocation } from "../../hooks/useGeolocation"; 
 
 const GOVERNORATES = [
   "القاهرة", "الجيزة", "الاسكندرية", "الساحل الشمالي", "القليوبية", "الغربية", "المنوفية", 
@@ -25,6 +26,7 @@ export default function DoctorsPage() {
   const dispatch = useAppDispatch();
   const { items, loading } = useAppSelector((s: RootState) => s.doctors);
   const [searchParams, setSearchParams] = useSearchParams();
+  const { location, loading: geoLoading, getLocation } = useGeolocation(); 
 
   const [category, setCategory] = useState(searchParams.get("category") || "");
   const [gov, setGov] = useState("");
@@ -35,6 +37,12 @@ export default function DoctorsPage() {
   useEffect(() => {
     dispatch(fetchDoctors({ published: true }));
   }, [dispatch]);
+
+  useEffect(() => {
+    if (location) {
+      console.log("إحداثيات الموقع:", location);
+    }
+  }, [location]);
 
   const filteredAndSorted = useMemo(() => {
     let list = [...items];
@@ -85,7 +93,12 @@ export default function DoctorsPage() {
               </Form.Select>
             </Col>
             <Col md={2}>
-              <Form.Label className="small fw-bold text-muted">في محافظة</Form.Label>
+              <div className="d-flex justify-content-between align-items-center">
+                <Form.Label className="small fw-bold text-muted mb-0">في محافظة</Form.Label>
+                <Button variant="link" size="sm" className="p-0 small" onClick={getLocation} disabled={geoLoading}>
+                  {geoLoading ? "..." : "تلقائي"}
+                </Button>
+              </div>
               <Form.Select value={gov} onChange={(e) => setGov(e.target.value)}>
                 <option value="">كل المحافظات</option>
                 {GOVERNORATES.map((g) => (<option key={g} value={g}>{g}</option>))}

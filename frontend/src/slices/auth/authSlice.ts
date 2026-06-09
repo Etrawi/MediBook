@@ -1,13 +1,20 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import apiClient, { getErrorMessage } from "../../network/apiClient";
 import type { AuthState, User } from "../../types/user";
 
-const storedUser = localStorage.getItem("user");
-const storedToken = localStorage.getItem("token");
+// دالة آمنة لقراءة البيانات من localStorage
+const getStoredUser = (): User | null => {
+  try {
+    const item = localStorage.getItem("user");
+    return item ? JSON.parse(item) : null;
+  } catch {
+    return null;
+  }
+};
 
 const initialState: AuthState = {
-  user: storedUser ? JSON.parse(storedUser) : null,
-  token: storedToken,
+  user: getStoredUser(),
+  token: localStorage.getItem("token"),
   loading: false,
   error: null,
 };
@@ -32,7 +39,7 @@ export const login = createAsyncThunk(
 export const register = createAsyncThunk(
   "auth/register",
   async (
-    payload: { name: string; email: string; password: string },
+    payload: { name: string; email: string; password: string; role?: string },
     { rejectWithValue },
   ) => {
     try {
@@ -110,7 +117,7 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = action.payload as string;
       })
-      .addCase(fetchMe.fulfilled, (state, action) => {
+      .addCase(fetchMe.fulfilled, (state, action: PayloadAction<User>) => {
         state.user = action.payload;
       });
   },

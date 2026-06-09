@@ -1,6 +1,4 @@
-// src/types/user.ts
-export type UserRole = "admin" | "Doctor" | "Patient";
-
+export type UserRole = "admin" | "Doctor" | "Patient" | "professor" | "doctor" | "patient" | "Professor"| "Admin";
 export interface User {
   _id: string;
   name: string;
@@ -8,6 +6,9 @@ export interface User {
   role: UserRole;
   isActive?: boolean;
   dataCreated?: string;
+  phone?: string;
+  address?: string;
+  insurance?: string;
 }
 
 export interface AuthState {

@@ -8,10 +8,11 @@ const router = express.Router();
 
 router.get("/", doctorsController.getAll);
 router.get("/mine", [auth, authorize("doctor", "admin")], doctorsController.getMine);
+router.get("/my-appointments", auth, doctorsController.getMyBookings);
+router.post("/get-slots", doctorsController.getAvailableSlots);
+
 router.get("/:id/learn", auth, doctorsController.getLearn);
 router.get("/:id", doctorsController.getById);
-
-router.post("/get-slots", doctorsController.getAvailableSlots);
 
 router.post(
   "/",

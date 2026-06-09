@@ -152,9 +152,10 @@
     "noDoctorsMatch": "لا يوجد أطباء.",
     "addUser": "إضافة مستخدم",
     "role": {
-      "admin": "مسؤول",
-      "professor": "طبيب",
-      "patient": "مريض"
+    "admin": "مسؤول",
+    "professor": "طبيب",
+    "Doctor": "طبيب", 
+    "patient": "مريض"
     },
     "manageDoctors": "إدارة الأطباء",
     "manageUsers": "إدارة المستخدمين",

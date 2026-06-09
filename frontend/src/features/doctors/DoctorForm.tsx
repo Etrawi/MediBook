@@ -23,6 +23,9 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
   const [author, setAuthor] = useState(
     typeof doctor?.author === "object" ? doctor.author._id : (doctor?.author as string) || "",
   );
+  
+  // تم إزالة as any هنا بفضل تحديث الـ Interface
+  const [address, setAddress] = useState(doctor?.address || "");
   const [tags, setTags] = useState(doctor?.tags?.join(", ") || "");
   const [isPublished, setIsPublished] = useState(doctor?.isPublished || false);
   const [cover, setCover] = useState<File | null>(null);
@@ -35,6 +38,7 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
       setPrice(String(doctor.price));
       setDiscount(String(doctor.discount || 0));
       setCategory(doctor.category);
+      setAddress(doctor.address || ""); // تم إزالة as any
       setTags(doctor.tags.join(", "));
       setIsPublished(doctor.isPublished);
     }
@@ -50,6 +54,7 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
     form.append("discount", discount);
     form.append("category", category);
     form.append("author", author);
+    form.append("address", address); 
     form.append("tags", JSON.stringify(tags.split(",").map((t) => t.trim()).filter(Boolean)));
     form.append("isPublished", String(isPublished));
     if (cover) form.append("doctorCover", cover);
@@ -89,9 +94,7 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
             <Form.Select value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="" disabled>Select Specialty...</option>
               {ALL_SPECIALTIES.map((spec) => (
-                <option key={spec.id} value={spec.id}>
-                  {spec.label}
-                </option>
+                <option key={spec.id} value={spec.id}>{spec.label}</option>
               ))}
             </Form.Select>
           </Form.Group>
@@ -101,6 +104,13 @@ export default function DoctorForm({ doctor, authors, redirectTo }: Props) {
         <Form.Label>About Doctor (Description)</Form.Label>
         <Form.Control as="textarea" rows={4} value={description} onChange={(e) => setDescription(e.target.value)} required minLength={25} />
       </Form.Group>
+      
+      {/* حقل العنوان */}
+      <Form.Group className="mb-3">
+        <Form.Label>عنوان العيادة</Form.Label>
+        <Form.Control value={address} onChange={(e) => setAddress(e.target.value)} placeholder="مثال: شارع الرئيسي - طنطا" />
+      </Form.Group>
+
       <Row>
         <Col md={4}>
           <Form.Group className="mb-3">

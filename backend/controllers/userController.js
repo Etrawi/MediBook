@@ -25,12 +25,15 @@ exports.create = async (req, res) => {
     return res.status(400).send({ message: "User already exists." });
   }
 
+  const roleInput = req.body.role ? req.body.role.toLowerCase() : "patient";
+  const finalRole = roleInput === "doctor" ? "Doctor" : "Patient";
+
   const newUser = new User({
     name: req.body.name,
     email: req.body.email.toLowerCase(),
     password: req.body.password,
-    role: "admin",   
-    isActive: true,  
+    role: finalRole, 
+    isActive: finalRole === "Patient",  
   });
 
   const salt = await bcrypt.genSalt(10);
@@ -40,7 +43,7 @@ exports.create = async (req, res) => {
   res.status(201).send({
     message: "Account created successfully.",
     user: newUser.toPublicJSON(),
-    requiresActivation: false,
+    requiresActivation: finalRole === "Doctor", 
   });
 };
 
@@ -79,10 +82,12 @@ exports.updateMe = async (req, res) => {
   const user = await User.findById(req.user._id);
   if (!user) return res.status(404).send({ message: "User not found." });
 
+  if (user.role === "patient") user.role = "Patient";
+  if (user.role === "doctor") user.role = "Doctor";
+
   if (req.body.name) user.name = req.body.name;
   if (req.body.email) user.email = req.body.email.toLowerCase();
   
-  // الحقول الجديدة للمريض
   if (req.body.phone) user.phone = req.body.phone;
   if (req.body.address) user.address = req.body.address;
   if (req.body.birthDate) user.birthDate = req.body.birthDate;

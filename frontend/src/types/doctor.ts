@@ -20,6 +20,7 @@ export interface Doctor {
   professor?: User | string;
   tags: string[];
   isPublished: boolean;
+  address?: string; 
   dateCreated?: string;
 }
 

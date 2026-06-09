@@ -7,7 +7,6 @@ import apiClient, { getErrorMessage } from "../../network/apiClient";
 import type { User, UserRole } from "../../types/user";
 import PageHeader from "../../components/PageHeader/PageHeader";
 
-// التحديث هنا: مطابقة القيم للـ Types والباك إند
 const ROLES: ("" | UserRole)[] = ["", "admin", "Doctor", "Patient"];
 
 export default function AdminUsersPage() {
@@ -18,7 +17,6 @@ export default function AdminUsersPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // القيمة الافتراضية بقت Patient عشان ميتغيرش حاجة بالخطأ
   const [role, setRole] = useState<UserRole>("Patient");
   const [togglingId, setTogglingId] = useState<string | null>(null);
 

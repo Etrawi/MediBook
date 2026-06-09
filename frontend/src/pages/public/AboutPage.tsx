@@ -3,7 +3,6 @@ import { Container, Row, Col, Accordion, Card, Badge } from "react-bootstrap";
 export default function AboutPage() {
   return (
     <Container className="py-5">
-      {/* 1. من نحن */}
       <div className="mb-5 text-center">
         <h2 className="fw-bold mb-3">من نحن</h2>
         <p className="lead text-muted mx-auto" style={{ maxWidth: "800px", lineHeight: "1.8" }}>
@@ -12,7 +11,6 @@ export default function AboutPage() {
         </p>
       </div>
 
-      {/* 2. فريق المنصة (السير الذاتية) */}
       <h3 className="fw-bold text-center mb-4">فريق ميدي بوك</h3>
       <Row className="g-4 mb-5 justify-content-center">
         <Col md={6}>
@@ -43,7 +41,6 @@ export default function AboutPage() {
         </Col>
       </Row>
 
-      {/* 3. الحياة في ميدي بوك */}
       <div className="bg-light p-5 rounded-4 mb-5">
         <h3 className="fw-bold text-center mb-4">الحياة في ميدي بوك</h3>
         <Row className="g-4">
@@ -66,7 +63,6 @@ export default function AboutPage() {
         </Row>
       </div>
 
-      {/* 4. أسئلة مكررة واعرف أكثر عن صحتك */}
       <Row className="g-5 mb-5">
         <Col lg={6}>
           <h4 className="fw-bold mb-4 text-primary">أسئلة مكررة</h4>
@@ -95,7 +91,6 @@ export default function AboutPage() {
         </Col>
       </Row>
 
-      {/* 5. ميدي بوك في الصحافة */}
       <h3 className="fw-bold text-center mb-4 mt-5">الصحافة</h3>
       <Row className="g-4">
         <Col md={4}>

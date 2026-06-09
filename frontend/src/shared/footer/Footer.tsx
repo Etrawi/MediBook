@@ -49,7 +49,7 @@ export default function Footer() {
           <Col lg={2} md={3} sm={6}>
             <h6 className="fw-bold text-white mb-3">هل أنت طبيب ؟</h6>
             <ul className="list-unstyled small d-flex flex-column gap-3">
-              <li><Link to="/register" className="text-white opacity-75 text-decoration-none">انضم الى أطباء {siteName}</Link></li>
+              <li><Link to="/register?role=Doctor" className="text-white opacity-75 text-decoration-none">انضم الى أطباء {siteName}</Link></li>
             </ul>
           </Col>
 

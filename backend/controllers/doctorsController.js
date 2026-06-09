@@ -193,3 +193,19 @@ exports.delete = async (req, res) => {
   await Enrollment.deleteMany({ doctor: doctor._id });
   res.status(200).send(doctor);
 };
+
+exports.getMyBookings = async (req, res) => {
+  try {
+    const doctors = await Doctor.find({ professor: req.user._id });
+    const doctorIds = doctors.map(d => d._id);
+
+    const bookings = await Enrollment.find({ doctor: { $in: doctorIds } })
+      .populate("patient", "name email phone")
+      .populate("doctor", "title")
+      .sort("-purchasedAt");
+      
+    res.status(200).send(bookings);
+  } catch (err) {
+    res.status(500).send({ message: err.message });
+  }
+};

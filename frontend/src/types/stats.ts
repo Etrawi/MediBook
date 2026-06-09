@@ -24,6 +24,7 @@ export interface ProfessorStats {
     doctors: number;
     published: number;
     enrollments: number;
+    earnings: number;
   };
   doctorsByCategory: ChartPoint[];
   publishedStatus: ChartPoint[];

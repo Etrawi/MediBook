@@ -3,7 +3,7 @@ const Joi = require("joi");
 const jwt = require("jsonwebtoken");
 const config = require("config");
 
-const ROLES = ["admin", "Doctor", "Patient"];
+const ROLES = ["admin", "Doctor", "Patient", "patient", "doctor"];
 
 const userSchema = new mongoose.Schema({
   name: {

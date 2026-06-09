@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
-import { Form, Button, Card, Row, Col } from "react-bootstrap";
+import { Form, Button, Card, Row, Col, ProgressBar } from "react-bootstrap"; // تم إضافة ProgressBar
 import { toast } from "react-toastify";
 import apiClient, { getErrorMessage } from "../../network/apiClient";
 import PageHeader from "../../components/PageHeader/PageHeader";
@@ -17,16 +17,19 @@ export default function ProfilePage() {
   
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
-  // @ts-expect-error Ignoring custom fields missing in base type
   const [phone, setPhone] = useState(user?.phone || "");
-  // @ts-expect-error Ignoring custom fields missing in base type
   const [address, setAddress] = useState(user?.address || "");
-  // @ts-expect-error Ignoring custom fields missing in base type
   const [insurance, setInsurance] = useState(user?.insurance || "");
   const [password, setPassword] = useState("");
   
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [paymentsLoading, setPaymentsLoading] = useState(true);
+
+  const calculateCompletion = () => {
+    const fields = [name, phone, address, insurance];
+    const filled = fields.filter((f) => f && f.length > 0).length;
+    return Math.round((filled / fields.length) * 100);
+  };
 
   useEffect(() => {
     apiClient
@@ -52,6 +55,15 @@ export default function ProfilePage() {
   return (
     <>
       <PageHeader title="إدارة الملف الشخصي" />
+      
+      <Card className="border-0 shadow-sm p-4 mb-4" style={{ maxWidth: "800px" }}>
+         <div className="d-flex justify-content-between mb-1">
+            <span className="small fw-bold">اكتمال الملف الشخصي</span>
+            <span className="small text-primary fw-bold">{calculateCompletion()}%</span>
+         </div>
+         <ProgressBar now={calculateCompletion()} variant="success" style={{ height: '8px' }} />
+      </Card>
+
       <Card className="border-0 shadow-sm p-4 mb-5" style={{ maxWidth: "800px" }}>
         <h5 className="fw-bold mb-4 text-primary">تحديث بيانات المريض الأساسية</h5>
         <Form onSubmit={handleSubmit}>
@@ -65,7 +77,7 @@ export default function ProfilePage() {
             <Col md={6}>
               <Form.Group>
                 <Form.Label className="small fw-bold">البريد الإلكتروني</Form.Label>
-                <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Form.Control type="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled />
               </Form.Group>
             </Col>
             <Col md={6}>

@@ -4,15 +4,15 @@ const { Doctor } = require("./models/doctors");
 const { Author } = require("./models/authors");
 
 const SAMPLE_DOCTORS = [
-  { name: "Dr. Anwr Mohamed", spec: "emergency", price: 1000, img: "settings/AnwrMohamed.jpg", isMale: true },
-  { name: "Dr. Ahmed Mohamed", spec: "dentistry", price: 850, img: "settings/AhmedMohamed.jpg", isMale: true },
-  { name: "Dr. Youssef Mohamed", spec: "orthopedics", price: 800, img: "settings/YoussefMohamed.jpg", isMale: true },
-  { name: "Dr. Magdy Ahmed", spec: "cardiology", price: 1200, img: "settings/MagdyAhmed.jpg", isMale: true },
-  { name: "Dr. Omar Tariq", spec: "neurology", price: 880, img: "settings/OmarTariq.jpg", isMale: true },
-  { name: "Dr. Fatima Zahra", spec: "nutrition", price: 930, img: "settings/FatimaZahra.jpg", isMale: false },
-  { name: "Dr. Sarah Kamal", spec: "dermatology", price: 1000, img: "settings/SarahKamal.jpg", isMale: false },
-  { name: "Dr. Nourhan Abdelrahman", spec: "pediatrics", price: 1200, img: "settings/NourhanAbdelrahman.jpg", isMale: false },
-  { name: "Dr. Asmaa Mohamed", spec: "ophthalmology", price: 897, img: "settings/AsmaaMohamed.jpg", isMale: false },
+  { name: "د. أنور محمد", spec: "dermatology", price: 500, img: "AnwrMohamed.jpg", rank: "Professor" },
+  { name: "د. أحمد محمد", spec: "dentistry", price: 350, img: "AhmedMohamed.jpg", rank: "Consultant" },
+  { name: "د. يوسف محمد", spec: "psychiatry", price: 300, img: "YoussefMohamed.jpg", rank: "Senior Specialist" },
+  { name: "د. مجدي أحمد", spec: "pediatrics", price: 250, img: "MagdyAhmed.jpg", rank: "Consultant" },
+  { name: "د. عمر طارق", spec: "neurology", price: 200, img: "OmarTariq.jpg", rank: "Specialist" },
+  { name: "د. فاطمة الزهراء", spec: "vascular-surgery", price: 150, img: "FatimaZahra.jpg", rank: "Resident" },
+  { name: "د. سارة كمال", spec: "general-surgery", price: 400, img: "SarahKamal.jpg", rank: "Senior Consultant" },
+  { name: "د. نورهان عبد الرحمن", spec: "gynecology", price: 100, img: "NourhanAbdelrahman.jpg", rank: "Specialist" },
+  { name: "د. أسماء محمد", spec: "internal-medicine", price: 50, img: "AsmaaMohamed.jpg", rank: "Intern" },
 ];
 
 async function seedData() {
@@ -29,25 +29,26 @@ async function seedData() {
     for (const doc of SAMPLE_DOCTORS) {
       const doctorAuthor = await Author.create({
         name: doc.name,
-        bio: `استشاري متخصص في ${doc.spec} بخبرة تتجاوز 10 سنوات.`,
+        bio: `${doc.rank} in ${doc.spec}. Dedicated to providing high-quality care.`,
         email: `${doc.name.replace(/\s+/g, '').toLowerCase()}@medibook.com`
       });
 
       doctorsToInsert.push({
         title: doc.name,
-        description: `أنا استشاري متخصص في قسم ${doc.spec}. هدفي تقديم أفضل رعاية طبية دقيقة ومتابعة مستمرة لضمان صحة المرضى. سعر الكشف ${doc.price} ج.م.`,
+        rank: doc.rank,
+        description: `أنا ${doc.rank} متخصص في قسم ${doc.spec}. هدفي تقديم أفضل رعاية طبية دقيقة ومتابعة مستمرة لضمان صحة المرضى.`,
         price: doc.price,
         category: doc.spec,
         discount: 0,
         doctorCover: doc.img, 
         author: doctorAuthor._id,
-        tags: [doc.spec, "استشارة", "طبيب"],
+        tags: [doc.spec, doc.rank, "طبيب"],
         isPublished: true
       });
     }
 
     await Doctor.insertMany(doctorsToInsert);
-    console.log(`✅ Successfully injected ${doctorsToInsert.length} Sample Doctors!`);
+    console.log(`✅ Successfully injected ${doctorsToInsert.length} Doctors!`);
     process.exit(0);
 
   } catch (error) {

@@ -85,14 +85,14 @@ exports.admin = async (req, res) => {
 };
 
 exports.doctor = async (req, res) => {
-  const doctors = await Doctor.find({ author: req.user._id }).select(
-    "category isPublished name",
-  );
+  const doctors = await Doctor.find({ author: req.user._id }).select("category isPublished name");
   const doctorIds = doctors.map((c) => c._id);
-  const enrollments = await Enrollment.find({
-    doctor: { $in: doctorIds },
-    status: "active",
-  }).select("purchasedAt doctor");
+  const enrollments = await Enrollment.find({ doctor: { $in: doctorIds }, status: "active" }).select("purchasedAt doctor");
+  
+  const totalEarnings = await Payment.aggregate([
+    { $match: { doctor: { $in: doctorIds }, status: "completed" } },
+    { $group: { _id: null, total: { $sum: "$amount" } } }
+  ]);
 
   const months = lastMonths(6);
   const enrollmentsByMonth = months.map((m) => ({
@@ -118,6 +118,7 @@ exports.doctor = async (req, res) => {
       doctors: doctors.length,
       published: doctors.filter((c) => c.isPublished).length,
       enrollments: enrollments.length,
+      earnings: totalEarnings[0]?.total || 0 
     },
     doctorsByCategory: groupByField(doctors, "category", ["general", "cardiology", "dermatology", "pediatrics", "dentistry"]),
     publishedStatus: [
@@ -130,10 +131,7 @@ exports.doctor = async (req, res) => {
 };
 
 exports.patient = async (req, res) => {
-  const enrollments = await Enrollment.find({
-    patient: req.user._id,
-    status: "active",
-  })
+  const enrollments = await Enrollment.find({ patient: req.user._id, status: "active" })
     .populate("doctor", "category name")
     .select("purchasedAt doctor");
 
@@ -146,15 +144,11 @@ exports.patient = async (req, res) => {
   const categories = ["general", "cardiology", "dermatology", "pediatrics", "dentistry"];
   const doctorsByCategory = categories.map((name) => ({
     name,
-    value: enrollments.filter(
-      (e) => e.doctor && e.doctor.category === name,
-    ).length,
+    value: enrollments.filter((e) => e.doctor && e.doctor.category === name).length,
   }));
 
   res.send({
-    totals: {
-      enrolled: enrollments.length,
-    },
+    totals: { enrolled: enrollments.length },
     enrollmentsByMonth,
     doctorsByCategory,
   });
