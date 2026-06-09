@@ -1,22 +1,31 @@
-# System Analysis & Design - MediBook
+# 🏗️ System Analysis & Design - MediBook
 
 ## 1. System Architecture
-MediBook follows a standard Client-Server architecture:
-*   **Client (Frontend):** A Single Page Application (SPA) built with React.js. It communicates with the backend via RESTful APIs.
-*   **Server (Backend):** Handles business logic, user authentication, and data processing.
-*   **Database:** Stores user data, doctor schedules, and appointment records.
+MediBook is built on a robust and scalable **Client-Server Architecture**:
 
-## 2. Data Flow (Booking Process)
-1.  Patient searches for a doctor (Frontend sends GET request).
-2.  Backend queries the database and returns matching doctors.
-3.  Patient selects a time slot and confirms booking (Frontend sends POST request).
-4.  Backend validates availability, creates the appointment record, and updates the database.
-5.  Frontend displays a confirmation message.
+* 💻 **Client (Frontend):** A dynamic Single Page Application (SPA) built with **React.js**. It communicates asynchronously with the backend via secure RESTful APIs.
+* ⚙️ **Server (Backend):** Powered by **Node.js & Express.js**, responsible for handling complex business logic, user authentication (JWT), and data processing.
+* 🗄️ **Database:** **MongoDB** (NoSQL) is utilized to securely store user profiles, comprehensive doctor schedules, and appointment transactions.
+
+---
+
+## 2. Data Flow (The Booking Process)
+The appointment booking lifecycle follows a seamless, 5-step data flow:
+
+1. 🔍 **Search:** Patient searches for a doctor based on specialty/location *(Frontend sends `GET` request)*.
+2. 🔄 **Retrieve:** Backend queries the MongoDB database and returns matching doctor profiles.
+3. 🗓️ **Select:** Patient selects an available time slot and confirms the booking *(Frontend sends `POST` request with payload)*.
+4. ✅ **Process:** Backend validates slot availability, creates a secure appointment record, and updates the database.
+5. 🎉 **Confirm:** Frontend receives the success response and displays a confirmation UI to the patient.
+
+---
 
 ## 3. UI/UX Design System
-*   **Framework:** Bootstrap 5.
-*   **Typography:** 'Inter' font for clear readability.
-*   **Color Palette:**
-    *   Primary: Medical Blue (`#116FDE`)
-    *   Background: Light Gray (`#EBF0F8`) for a clean, clinical look.
-*   **Component Strategy:** Reusable React components for Navbars, Footers, Doctor Cards, and Forms to maintain consistency.
+Our design philosophy prioritizes clarity, accessibility, and a clinical feel.
+
+* 🎨 **Framework:** `Bootstrap 5` for responsive, mobile-first layouts.
+* 🔤 **Typography:** `Inter` font family, chosen for its high legibility on digital screens.
+* 🖌️ **Color Palette:**
+  * 🟦 **Primary:** Medical Blue (`#116FDE`) - Conveys trust and professionalism.
+  * ⬜ **Background:** Light Gray (`#EBF0F8`) - Provides a clean, clinical, and distraction-free interface.
+* 🧩 **Component Strategy:** Implementation of highly modular and reusable React components (Navbars, Footers, Doctor Cards, Modal Forms) to ensure a strictly consistent UI state across the platform.
